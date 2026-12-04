@@ -20,15 +20,15 @@ always holding the item that should paste next.
 
 Two ways to use it:
 
-- **Advance mode (recommended on Hyprland ≥ 0.57):** bind a key to
-  `qlipboard next`. Pressing it consumes the current item and loads the next
-  one onto the clipboard; paste with your normal keys (Ctrl+V, or Ctrl+Shift+V
-  in terminals). This needs no input injection and works everywhere.
-- **Injection mode:** bind `qlipboard paste`, which injects a Ctrl+V (or
-  Ctrl+Shift+V in terminals) via `ydotool`/`wtype` and then advances. This
-  needs synthetic key delivery, which some compositors (notably recent
-  Hyprland) do not pass through to windows; try it and fall back to advance
-  mode if nothing pastes.
+- **Injection mode (default):** bind `qlipboard paste` — one keypress pastes
+  the next item into the focused app and advances the queue. It injects
+  Ctrl+V (or Ctrl+Shift+V in terminals) via `ydotool`.
+- **Advance mode:** bind `qlipboard next` instead — it consumes the current
+  item and loads the next onto the clipboard, and you paste with your normal
+  keys. Use this if your compositor does not deliver synthetic keystrokes to
+  windows: verify with `wtype hello` in a focused text field (broken on some
+  Hyprland 0.56–0.57 builds, see hyprwm/Hyprland#16517). Flipping between the
+  modes is a one-line bind change.
 
 ## Install (Arch, AUR)
 
