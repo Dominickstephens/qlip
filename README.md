@@ -1,9 +1,15 @@
 # qlip
 
-A queue-based clipboard for Wayland (Hyprland). Every copy is added to a queue
-and every paste takes one item off it. A Rust port of the Windows
-[qlip](https://github.com/DominickStephens/qlip), rebuilt for the Wayland
-clipboard model.
+A queue-based clipboard. Every copy is added to a queue and every paste takes
+one item off it.
+
+Two implementations live in this repo:
+
+- **Linux / Wayland (Hyprland), Rust** — this directory, installable from the
+  AUR as `qlip-git`.
+- **Windows, C#** — [`windows/`](windows/README.md), built with `build.ps1`.
+
+This README covers the Linux/Wayland version.
 
 - **LIFO** (default): copy A, then B. Paste gives B, then A.
 - **FIFO**: copy A, then B. Paste gives A, then B.

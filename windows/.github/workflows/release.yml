@@ -1,0 +1,35 @@
+# Pushing a version tag (for example v1.2.0) builds qlip.exe with that version
+# stamped in, and publishes it as a GitHub release.
+#
+#   git tag v1.2.0
+#   git push origin v1.2.0
+
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write   # needed to create the release
+
+jobs:
+  release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@v4
+
+      # The end-to-end test needs a real desktop with keyboard focus, so only the
+      # queue-logic tests run here. Run .\build.ps1 -Test locally before tagging.
+      - name: Build and test
+        shell: pwsh
+        run: ./build.ps1 -Version $env:GITHUB_REF_NAME -Test -SkipE2E
+
+      - name: Publish release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME bin/qlip.exe --title "qlip $($env:GITHUB_REF_NAME.TrimStart('v'))" --generate-notes
