@@ -102,8 +102,10 @@ impl Engine {
                 let _ = reply.send(json!({"ok": ok, "message": msg, "data": data}));
             }
             Event::PickResult(index) => {
-                let (_, msg, _) = self.command(Request::Paste { index: Some(index) });
-                self.flash(&msg);
+                let (ok, msg, _) = self.command(Request::Paste { index: Some(index) });
+                if ok {
+                    self.flash(&msg);
+                }
             }
             Event::Shutdown => return false,
         }
@@ -646,23 +648,22 @@ impl Engine {
                     .stdout(Stdio::piped())
                     .spawn()
                 else {
-                    let _ = tx.send(Event::PickResult(usize::MAX));
-                    return;
+                    return; // nothing chosen
                 };
                 let mut stdin = child.stdin.take().unwrap();
                 let _ = stdin.write_all(lines.join("\n").as_bytes());
                 drop(stdin);
                 let out = child.wait_with_output().ok();
+                // An empty or unparsable answer means the picker was cancelled.
                 let chosen = out
                     .and_then(|o| String::from_utf8(o.stdout).ok())
                     .and_then(|s| {
-                        s.trim()
-                            .split(')')
-                            .next()
-                            .and_then(|n| n.trim().parse::<usize>().ok())
-                    })
-                    .unwrap_or(usize::MAX);
-                let _ = tx.send(Event::PickResult(chosen.saturating_sub(1)));
+                        let n = s.trim().split(')').next()?.trim().parse::<usize>().ok()?;
+                        (n >= 1 && n <= lines.len()).then_some(n - 1)
+                    });
+                if let Some(index) = chosen {
+                    let _ = tx.send(Event::PickResult(index));
+                }
             })
             .map_err(|e| format!("could not start the picker: {e}"))?;
         Ok(())

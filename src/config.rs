@@ -34,6 +34,7 @@ pub struct Config {
     /// Command that injects a Ctrl+V into the focused app.
     pub inject_command: String,
     /// Command that shows a picker; receives items on stdin, prints the chosen line.
+    /// Any dmenu-capable launcher works (fuzzel, wofi, rofi, bemenu).
     pub picker_command: String,
 }
 
@@ -50,7 +51,7 @@ impl Default for Config {
             show_overlay: true,
             paste_all_separator: "\n".into(),
             inject_command: "wtype -M ctrl -k v -m ctrl".into(),
-            picker_command: "wofi --show dmenu --prompt qlipboard --cache-file /dev/null".into(),
+            picker_command: "fuzzel --dmenu --prompt=qlipboard".into(),
         }
     }
 }

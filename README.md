@@ -27,8 +27,9 @@ item without advancing, just like the Windows version's right-click paste.
 paru -S qlipboard
 ```
 
-Dependencies are installed with it: `wtype` (injects the Ctrl+V) and `wofi`
-(the picker). Start the daemon at login:
+It depends on `wtype` (which injects the Ctrl+V); the picker defaults to
+`fuzzel` but any dmenu-capable launcher works (`wofi`, `rofi`, `bemenu`).
+Start the daemon at login:
 
 ```ini
 # hyprland.conf
@@ -66,7 +67,7 @@ never show one.
 | `qlipboard skip` | Drop the next item without pasting it |
 | `qlipboard undo` | Put the last pasted/skipped item back at the front |
 | `qlipboard all` | Paste every text item at once, one per line |
-| `qlipboard pick` | Choose an item from the queue (wofi) |
+| `qlipboard pick` | Choose an item from the queue (fuzzel or any dmenu-style launcher) |
 | `qlipboard list` | Show the queue in paste order |
 | `qlipboard mode [LIFO\|FIFO]` | Switch or set the paste order |
 | `qlipboard toggle` | Turn the queue on or off |
@@ -116,7 +117,7 @@ picked up as soon as the file is saved.
 | `showOverlay` | `true` | Notification feedback for bound keys |
 | `pasteAllSeparator` | `"\n"` | Joiner used by paste-all |
 | `injectCommand` | `wtype -M ctrl -k v -m ctrl` | How Ctrl+V is injected (e.g. `ydotool key ctrl+v`) |
-| `pickerCommand` | `wofi --show dmenu …` | Picker used by `qlipboard pick` (stdin in, chosen line out) |
+| `pickerCommand` | `fuzzel --dmenu --prompt=qlipboard` | Picker used by `qlipboard pick` (stdin in, chosen line out) |
 
 ## Building from source
 
