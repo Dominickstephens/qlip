@@ -1,0 +1,103 @@
+//! Settings, ported from the Windows config with Wayland-specific additions.
+//! Lives in ~/.config/qlip/config.json and is reloaded as soon as it changes.
+
+use crate::queue::QueueMode;
+use serde::{Deserialize, Serialize};
+use std::path::PathBuf;
+use std::time::SystemTime;
+
+pub fn config_path() -> PathBuf {
+    dirs::config_dir()
+        .unwrap_or_else(|| PathBuf::from("."))
+        .join("qlip")
+        .join("config.json")
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Config {
+    /// "LIFO" or "FIFO".
+    pub mode: String,
+    pub enabled: bool,
+    /// 0 = items never expire.
+    pub expire_minutes: f64,
+    pub max_items: usize,
+    /// How long after an injected paste before the queue advances.
+    pub settle_delay_ms: u64,
+    #[serde(rename = "maxItemMB")]
+    pub max_item_mb: u64,
+    #[serde(rename = "maxTotalMB")]
+    pub max_total_mb: u64,
+    /// Show desktop notifications for command feedback.
+    pub show_overlay: bool,
+    pub paste_all_separator: String,
+    /// Command that injects a Ctrl+V into the focused app.
+    pub inject_command: String,
+    /// Command that shows a picker; receives items on stdin, prints the chosen line.
+    pub picker_command: String,
+}
+
+impl Default for Config {
+    fn default() -> Self {
+        Config {
+            mode: "LIFO".into(),
+            enabled: true,
+            expire_minutes: 10.0,
+            max_items: 50,
+            settle_delay_ms: 150,
+            max_item_mb: 64,
+            max_total_mb: 256,
+            show_overlay: true,
+            paste_all_separator: "\n".into(),
+            inject_command: "wtype -M ctrl -k v -m ctrl".into(),
+            picker_command: "wofi --show dmenu --prompt qlip --cache-file /dev/null".into(),
+        }
+    }
+}
+
+impl Config {
+    pub fn queue_mode(&self) -> QueueMode {
+        if self.mode.eq_ignore_ascii_case("FIFO") {
+            QueueMode::Fifo
+        } else {
+            QueueMode::Lifo
+        }
+    }
+
+    /// Returns None when the file exists but cannot be parsed, so the caller
+    /// keeps its current settings (same contract as the Windows version).
+    pub fn load(path: &std::path::Path) -> Option<Config> {
+        if !path.exists() {
+            let fresh = Config::default();
+            let _ = fresh.save(path);
+            return Some(fresh);
+        }
+        let Ok(text) = std::fs::read_to_string(path) else {
+            return None;
+        };
+        let Ok(mut cfg) = serde_json::from_str::<Config>(&text) else {
+            return None;
+        };
+        cfg.clamp();
+        Some(cfg)
+    }
+
+    pub fn save(&self, path: &std::path::Path) -> std::io::Result<()> {
+        if let Some(dir) = path.parent() {
+            std::fs::create_dir_all(dir)?;
+        }
+        std::fs::write(path, serde_json::to_string_pretty(self).unwrap_or_default() + "\n")
+    }
+
+    fn clamp(&mut self) {
+        self.expire_minutes = self.expire_minutes.max(0.0);
+        self.max_items = self.max_items.max(1);
+        self.settle_delay_ms = self.settle_delay_ms.max(10);
+        self.max_item_mb = self.max_item_mb.max(1);
+        self.max_total_mb = self.max_total_mb.max(1);
+    }
+
+    pub fn mtime(path: &std::path::Path) -> Option<SystemTime> {
+        std::fs::metadata(path).ok().and_then(|m| m.modified().ok())
+    }
+}

@@ -1,0 +1,123 @@
+# qlip
+
+A queue-based clipboard for Wayland (Hyprland). Every copy is added to a queue
+and every paste takes one item off it. A Rust port of the Windows
+[qlip](https://github.com/DominickStephens/qlip), rebuilt for the Wayland
+clipboard model.
+
+- **LIFO** (default): copy A, then B. Paste gives B, then A.
+- **FIFO**: copy A, then B. Paste gives A, then B.
+
+On Wayland no application can intercept Ctrl+V inside another app, so qlip
+works differently from the Windows version: the daemon keeps the clipboard
+always holding the item the *next* paste should produce, and the paste key you
+bind runs `qlip paste`, which injects Ctrl+V into the focused app and then
+advances the queue. A plain Ctrl+V (without the hotkey) pastes the current
+item without advancing, just like the Windows version's right-click paste.
+
+## Install (Arch, AUR)
+
+```
+paru -S qlip-git
+```
+
+Dependencies are installed with it: `wtype` (injects the Ctrl+V) and `wofi`
+(the picker). Start the daemon at login:
+
+```ini
+# hyprland.conf
+exec-once = qlip daemon
+```
+
+### Recommended key bindings
+
+Use `bindr` (on release) so your modifier key is no longer held down when
+qlip injects Ctrl+V:
+
+```ini
+bindr = SUPER, V, exec, qlip paste
+bindr = CTRL_ALT, Q, exec, qlip toggle
+bindr = CTRL_ALT, M, exec, qlip mode
+bindr = CTRL_ALT, H, exec, qlip hold
+bindr = CTRL_ALT, X, exec, qlip skip
+bindr = CTRL_ALT, Z, exec, qlip undo
+bindr = CTRL_ALT, A, exec, qlip all
+bindr = CTRL_ALT, SPACE, exec, qlip pick
+bindr = CTRL_ALT, BACKSPACE, exec, qlip clear
+```
+
+Bound keys run without a terminal, so the daemon shows a small notification
+confirming what happened (new mode, which item is next, …). Copies and pastes
+never show one.
+
+## Using it
+
+| Command | Action |
+|---|---|
+| `qlip paste [N]` | Paste the next item (or item N) and advance the queue |
+| `qlip next` | Advance without injecting a paste (you press Ctrl+V yourself) |
+| `qlip hold` | Pastes repeat the current item until pressed again |
+| `qlip skip` | Drop the next item without pasting it |
+| `qlip undo` | Put the last pasted/skipped item back at the front |
+| `qlip all` | Paste every text item at once, one per line |
+| `qlip pick` | Choose an item from the queue (wofi) |
+| `qlip list` | Show the queue in paste order |
+| `qlip mode [LIFO\|FIFO]` | Switch or set the paste order |
+| `qlip toggle` | Turn the queue on or off |
+| `qlip clear` | Empty the queue |
+| `qlip remove N` / `qlip front N` / `qlip move N M` | Manage items (1-based, as shown by `list`) |
+| `qlip status` | Show mode, size, hold and enable state |
+
+The tray icon (Waybar and other StatusNotifierItem hosts) is a stack of cards
+with the number of queued items on the front card. It is blue in LIFO, green in
+FIFO, amber while holding and grey when off. Left-click opens the picker;
+right-click gives the full menu.
+
+Behaviour worth knowing — all ported from the Windows original:
+
+- **Any format, mixed freely.** Each item keeps every MIME type the source app
+  offered: text, HTML, images, files. A queue can hold a file, then an image,
+  then text.
+- **The last item sticks.** Once the queue is used up, the final item stays on
+  the clipboard, so further plain pastes repeat it like a normal clipboard.
+- **Switching mode keeps the queue.** Only the paste order changes.
+- **Old items expire.** Anything copied but not pasted within 10 minutes
+  (configurable) is dropped. Nothing expires while hold is on.
+- **Undo restores the queue, not the document.** It puts the item back as next.
+  It remembers the last 20 items.
+- **Paste all is text only.** Images and files stay in the queue.
+- **Off means off.** Turning the queue off empties it and leaves a plain
+  clipboard.
+- **Copying the same thing twice in a row** counts as one item.
+- **Passwords are not queued.** Content marked with the
+  `x-kde-passwordManagerHint: secret` hint (KDE Connect, wl-clipboard's
+  `--sensitive`, password managers) is left alone for one paste.
+
+## Configuration
+
+Settings live in `~/.config/qlip/config.json` (`qlip config` opens it) and are
+picked up as soon as the file is saved.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `mode` | `"LIFO"` | `"LIFO"` or `"FIFO"` |
+| `enabled` | `true` | Queue on or off |
+| `expireMinutes` | `10` | Unpasted items expire after this; `0` = never |
+| `maxItems` | `50` | Oldest items are dropped beyond this |
+| `settleDelayMs` | `150` | How long after an injected paste the queue advances |
+| `maxItemMB` | `64` | Copies larger than this are passed through, not queued |
+| `maxTotalMB` | `256` | Memory limit for the whole queue |
+| `showOverlay` | `true` | Notification feedback for bound keys |
+| `pasteAllSeparator` | `"\n"` | Joiner used by paste-all |
+| `injectCommand` | `wtype -M ctrl -k v -m ctrl` | How Ctrl+V is injected (e.g. `ydotool key ctrl+v`) |
+| `pickerCommand` | `wofi --show dmenu …` | Picker used by `qlip pick` (stdin in, chosen line out) |
+
+## Building from source
+
+```
+cargo build --release
+cargo test
+```
+
+Rust only; no wl-clipboard binaries needed — the Wayland data-control protocol
+is spoken directly via `wl-clipboard-rs`.

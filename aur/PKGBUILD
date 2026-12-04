@@ -1,0 +1,46 @@
+# Maintainer: Dominick Stephens <dominickstephens@users.noreply.github.com>
+
+pkgname=qlip-git
+pkgver=r0.0.1
+pkgrel=1
+pkgdesc="Queue-based clipboard for Wayland/Hyprland: every copy is queued, every paste takes one item off it"
+arch=('x86_64' 'aarch64')
+url="https://github.com/DominickStephens/qlip"
+license=('MIT')
+depends=('gcc-libs' 'wtype' 'wofi')
+makedepends=('git' 'cargo')
+provides=('qlip')
+conflicts=('qlip')
+source=("qlip::git+https://github.com/DominickStephens/qlip.git#branch=main")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd "$srcdir/qlip"
+  ( set -o pipefail
+    git describe --long --tags 2>/dev/null | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g' ||
+    printf "r%s.%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+  )
+}
+
+prepare() {
+  cd "$srcdir/qlip"
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd "$srcdir/qlip"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+check() {
+  cd "$srcdir/qlip"
+  cargo test --frozen --release
+}
+
+package() {
+  cd "$srcdir/qlip"
+  install -Dm755 target/release/qlip -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/$pkgname/"
+}
