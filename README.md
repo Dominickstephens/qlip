@@ -80,6 +80,10 @@ with the number of queued items on the front card. It is blue in LIFO, green in
 FIFO, amber while holding and grey when off. Left-click opens the picker;
 right-click gives the full menu.
 
+In terminals most apps do not paste on plain Ctrl+V, so qlipboard checks the
+focused window's class (via `hyprctl`) and injects Ctrl+Shift+V there instead.
+The class list and both injection commands are in the config.
+
 Behaviour worth knowing — all ported from the Windows original:
 
 - **Any format, mixed freely.** Each item keeps every MIME type the source app
@@ -117,6 +121,8 @@ picked up as soon as the file is saved.
 | `showOverlay` | `true` | Notification feedback for bound keys |
 | `pasteAllSeparator` | `"\n"` | Joiner used by paste-all |
 | `injectCommand` | `wtype -M ctrl -k v -m ctrl` | How Ctrl+V is injected (e.g. `ydotool key ctrl+v`) |
+| `injectCommandTerminal` | `wtype -M ctrl -M shift -k v -m shift -m ctrl` | What terminals get instead: most do not paste on plain Ctrl+V |
+| `terminalClasses` | `["foot", "kitty", …]` | Focused window classes that get the terminal injection (prefix match) |
 | `pickerCommand` | `fuzzel --dmenu --prompt=qlipboard` | Picker used by `qlipboard pick` (stdin in, chosen line out) |
 
 ## Building from source

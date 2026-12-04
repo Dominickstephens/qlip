@@ -671,7 +671,7 @@ impl Engine {
 
     fn inject(&self) {
         use std::process::{Command, Stdio};
-        let cmd = self.cfg.inject_command.clone();
+        let cmd = self.inject_command_for_focused();
         std::thread::spawn(move || {
             let _ = Command::new("sh")
                 .arg("-c")
@@ -681,6 +681,31 @@ impl Engine {
                 .stderr(Stdio::null())
                 .status();
         });
+    }
+
+    /// Terminals do not paste on plain Ctrl+V, so they get Ctrl+Shift+V.
+    fn inject_command_for_focused(&self) -> String {
+        if self.cfg.terminal_classes.is_empty() {
+            return self.cfg.inject_command.clone();
+        }
+        let focused = std::process::Command::new("hyprctl")
+            .args(["-j", "activewindow"])
+            .output()
+            .ok()
+            .and_then(|o| serde_json::from_slice::<serde_json::Value>(&o.stdout).ok())
+            .and_then(|v| {
+                v.get("class")
+                    .or_else(|| v.get("initialClass"))
+                    .and_then(|c| c.as_str())
+                    .map(|s| s.to_lowercase())
+            });
+        match focused {
+            Some(class) if self.cfg.terminal_classes.iter().any(|t| {
+                let t = t.to_lowercase();
+                !t.is_empty() && (class == t || class.starts_with(&t))
+            }) => self.cfg.inject_command_terminal.clone(),
+            _ => self.cfg.inject_command.clone(),
+        }
     }
 
     fn remember(&mut self, item: ClipItem) {

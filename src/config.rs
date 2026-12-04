@@ -33,9 +33,30 @@ pub struct Config {
     pub paste_all_separator: String,
     /// Command that injects a Ctrl+V into the focused app.
     pub inject_command: String,
+    /// Command injected into terminal windows, which do not paste on Ctrl+V.
+    #[serde(default = "default_inject_command_terminal")]
+    pub inject_command_terminal: String,
+    /// Window classes that get the terminal injection (prefix match, case-insensitive).
+    #[serde(default = "default_terminal_classes")]
+    pub terminal_classes: Vec<String>,
     /// Command that shows a picker; receives items on stdin, prints the chosen line.
     /// Any dmenu-capable launcher works (fuzzel, wofi, rofi, bemenu).
     pub picker_command: String,
+}
+
+fn default_inject_command_terminal() -> String {
+    "wtype -M ctrl -M shift -k v -m shift -m ctrl".into()
+}
+
+fn default_terminal_classes() -> Vec<String> {
+    [
+        "foot", "footclient", "kitty", "alacritty", "wezterm", "org.wezfctf.wezterm",
+        "konsole", "org.kde.konsole", "xfce4-terminal", "gnome-terminal", "xterm",
+        "urxvt", "rxvt", "terminator", "ptyxis", "org.gnome.Ptyxis",
+    ]
+    .iter()
+    .map(|s| s.to_string())
+    .collect()
 }
 
 impl Default for Config {
@@ -51,6 +72,8 @@ impl Default for Config {
             show_overlay: true,
             paste_all_separator: "\n".into(),
             inject_command: "wtype -M ctrl -k v -m ctrl".into(),
+            inject_command_terminal: "wtype -M ctrl -M shift -k v -m shift -m ctrl".into(),
+            terminal_classes: default_terminal_classes(),
             picker_command: "fuzzel --dmenu --prompt=qlipboard".into(),
         }
     }
