@@ -68,6 +68,9 @@ impl Tray {
 }
 
 impl TrayTrait for Tray {
+    // Left-click opens the menu (no picker window on click).
+    const MENU_ON_ACTIVATE: bool = true;
+
     fn id(&self) -> String {
         "qlipboard".into()
     }
@@ -99,14 +102,6 @@ impl TrayTrait for Tray {
                 format!("{} queued — next: {}", s.count, s.next_preview)
             },
         }
-    }
-
-    fn activate(&mut self, _x: i32, _y: i32) {
-        // Left click: show the picker.
-        let _ = self.tx.send(Event::Command(
-            crate::ipc::Envelope { flash: false, req: Request::Pick },
-            std::sync::mpsc::channel().0,
-        ));
     }
 
     fn menu(&self) -> Vec<MenuItem<Tray>> {
@@ -166,12 +161,6 @@ impl TrayTrait for Tray {
             StandardItem {
                 label: "Paste next".into(),
                 activate: cmd(tx, Request::Paste { index: None }),
-                ..Default::default()
-            }
-            .into(),
-            StandardItem {
-                label: "Pick from queue…".into(),
-                activate: cmd(tx, Request::Pick),
                 ..Default::default()
             }
             .into(),
