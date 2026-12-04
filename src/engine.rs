@@ -38,6 +38,7 @@ pub struct Engine {
     ghost: bool,
     hold: bool,
     pending: Option<Pending>,
+    pending_repeat: u32,
     last_captured: Option<(u64, Instant)>,
     last_paste_at: Option<Instant>,
     next_id: u64,
@@ -62,6 +63,7 @@ impl Engine {
             ghost: false,
             hold: false,
             pending: None,
+            pending_repeat: 0,
             last_captured: None,
             last_paste_at: None,
             next_id: 1,
@@ -130,6 +132,11 @@ impl Engine {
                 }
                 self.sync_to_head();
                 self.update_ui();
+
+                if self.pending_repeat > 0 {
+                    self.pending_repeat -= 1;
+                    self.start_paste();
+                }
             }
         }
 
@@ -457,8 +464,10 @@ impl Engine {
             return "queue is off; plain paste".into();
         }
         if self.pending.is_some() {
-            self.inject();
-            return "a paste is already settling".into();
+            // A paste is still settling; queue this press and let the tick
+            // replay it (one settle period apart), like the Windows version.
+            self.pending_repeat = self.pending_repeat.saturating_add(1);
+            return "paste queued".into();
         }
 
         let target: Option<(u64, String)> = match index {
@@ -475,7 +484,7 @@ impl Engine {
                 if self.clipboard_id != Some(id) {
                     return "could not load the item onto the clipboard".into();
                 }
-                let consume = if self.hold { vec![] } else { vec![id] };
+                let consume = if self.hold { vec![]} else { vec![id] };
                 self.pending = Some(Pending { consume, ghost: false, at: Instant::now() });
                 self.inject();
                 self.update_ui();
@@ -707,6 +716,34 @@ impl Engine {
             }) => self.cfg.inject_command_terminal.clone(),
             _ => self.cfg.inject_command.clone(),
         }
+    }
+
+    /// Begin a paste of the current head, used to replay presses that were
+    /// queued while a previous paste was still settling.
+    fn start_paste(&mut self) {
+        self.last_paste_at = Some(Instant::now());
+        match self.queue.head().map(|it| it.id) {
+            Some(id) if !self.ghost => {
+                self.sync_to_head();
+                if self.clipboard_id != Some(id) {
+                    self.inject();
+                    self.update_ui();
+                    return;
+                }
+                let consume = if self.hold { vec![] } else { vec![id] };
+                self.pending = Some(Pending { consume, ghost: false, at: Instant::now() });
+                self.inject();
+            }
+            Some(_) => {
+                // Ghost content: pass it through, then the queue resumes.
+                self.pending = Some(Pending { consume: vec![], ghost: true, at: Instant::now() });
+                self.inject();
+            }
+            None => {
+                self.inject(); // plain paste; the last item sticks
+            }
+        }
+        self.update_ui();
     }
 
     fn remember(&mut self, item: ClipItem) {

@@ -51,7 +51,7 @@ pub fn run() -> i32 {
     println!("qlipboard daemon started");
 
     loop {
-        match rx.recv_timeout(Duration::from_millis(200)) {
+        match rx.recv_timeout(Duration::from_millis(50)) {
             Ok(event) => {
                 if !engine.handle(event) {
                     break;
