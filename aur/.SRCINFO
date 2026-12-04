@@ -1,6 +1,6 @@
 pkgbase = qlipboard
 	pkgdesc = Queue-based clipboard for Wayland/Hyprland: every copy is queued, every paste takes one item off it
-	pkgver = 1.0.0.r1.g84a022e
+	pkgver = 1.0.0.r3.gbb44270
 	pkgrel = 1
 	url = https://github.com/DominickStephens/qlip
 	arch = x86_64
