@@ -4,7 +4,8 @@
 
 use crate::queue::QueueMode;
 
-pub const SIZE: usize = 32;
+/// Rendered at 64x64 so vertical bars (sidebars) show it at a decent size.
+pub const SIZE: usize = 64;
 
 #[derive(Clone, Copy)]
 struct Rgba(u8, u8, u8, u8);
@@ -29,6 +30,13 @@ const DIGITS: [&[u8]; 10] = [
     &[1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1],
     &[1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1],
 ];
+
+// Card stack geometry, centred on the 64x64 canvas.
+const CARD_W: usize = 36;
+const CARD_H: usize = 24;
+const STACK_DX: usize = 6; // each further-back card steps up-right by this much
+const FRONT_X: usize = 8;
+const FRONT_Y: usize = 26;
 
 struct Canvas {
     data: Vec<u8>,
@@ -94,24 +102,26 @@ pub fn render(enabled: bool, mode: QueueMode, hold: bool, count: usize) -> Vec<u
     };
 
     if !enabled {
-        // A single grey card, no number: the queue is empty by definition.
-        cv.card(6, 12, 20, 14, &color);
+        // A single grey card, centred, no number: the queue is empty by definition.
+        cv.card((SIZE - CARD_W) / 2, (SIZE - CARD_H) / 2, CARD_W, CARD_H, &color);
         return cv.data;
     }
 
-    // Stack of cards: grows to three as the queue fills.
+    // Stack of cards: grows to three as the queue fills. Back cards are drawn
+    // first so the front card (bottom-left of the stack) ends up on top.
     let cards = match count {
-        0 => 1,
-        1 | 2 => count.min(2),
+        0 | 1 => 1,
+        2 => 2,
         _ => 3,
     };
-    let (w, h) = (18usize, 13usize);
     for i in (1..=cards).rev() {
-        let off = (i - 1) * 4;
-        let shade = if i == cards {
+        let step = cards - i; // 0 for the front card, 1.. for the ones behind
+        let x0 = FRONT_X + step * STACK_DX;
+        let y0 = FRONT_Y - step * STACK_DX;
+        let shade = if step == 0 {
             color
         } else {
-            let f = 1.0 - 0.18 * (cards - i) as f32;
+            let f = 1.0 - 0.18 * step as f32;
             Rgba(
                 color.0,
                 (color.1 as f32 * f) as u8,
@@ -119,16 +129,21 @@ pub fn render(enabled: bool, mode: QueueMode, hold: bool, count: usize) -> Vec<u
                 color.3,
             )
         };
-        cv.card(5 + off, 16 - off, w, h, &shade);
+        cv.card(x0, y0, CARD_W, CARD_H, &shade);
     }
 
-    // Number of queued items on the front card.
+    // Number of queued items on the front card, centred on it.
     if count > 0 {
         let d = count.min(9);
-        cv.digit(d, 13, 19, 2, &WHITE);
+        let (scale_w, scale_h) = (3 * 3, 5 * 3);
+        let x0 = FRONT_X + (CARD_W - scale_w) / 2;
+        let y0 = FRONT_Y + (CARD_H - scale_h) / 2;
+        cv.digit(d, x0, y0, 3, &WHITE);
     }
 
-    // A thin dark base so the stack reads as sitting on something.
-    cv.rect(4, 29, 24, 1, &DARK);
+    // A thin dark base under the stack so it reads as sitting on something.
+    let base_x = FRONT_X - 2;
+    let base_w = CARD_W + (cards - 1) * STACK_DX + 4;
+    cv.rect(base_x, FRONT_Y + CARD_H + 2, base_w, 3, &DARK);
     cv.data
 }
