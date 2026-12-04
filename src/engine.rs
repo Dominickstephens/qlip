@@ -82,7 +82,8 @@ impl Engine {
                 let flash = env.flash
                     && matches!(
                         env.req,
-                        Request::Skip
+                        Request::Next
+                            | Request::Skip
                             | Request::Undo
                             | Request::Hold
                             | Request::Mode { .. }

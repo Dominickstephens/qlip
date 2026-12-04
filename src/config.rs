@@ -45,7 +45,7 @@ pub struct Config {
 }
 
 fn default_inject_command_terminal() -> String {
-    "wtype -M ctrl -M shift -k v -m shift -m ctrl".into()
+    "ydotool key 29:1 42:1 47:1 47:0 42:0 29:0".into()
 }
 
 fn default_terminal_classes() -> Vec<String> {
@@ -71,8 +71,8 @@ impl Default for Config {
             max_total_mb: 256,
             show_overlay: true,
             paste_all_separator: "\n".into(),
-            inject_command: "wtype -M ctrl -k v -m ctrl".into(),
-            inject_command_terminal: "wtype -M ctrl -M shift -k v -m shift -m ctrl".into(),
+            inject_command: "ydotool key 29:1 47:1 47:0 29:0".into(),
+            inject_command_terminal: "ydotool key 29:1 42:1 47:1 47:0 42:0 29:0".into(),
             terminal_classes: default_terminal_classes(),
             picker_command: "fuzzel --dmenu --prompt=qlipboard".into(),
         }

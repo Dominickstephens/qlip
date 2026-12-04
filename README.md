@@ -16,10 +16,19 @@ This README covers the Linux/Wayland version.
 
 On Wayland no application can intercept Ctrl+V inside another app, so qlipboard
 works differently from the Windows version: the daemon keeps the clipboard
-always holding the item the *next* paste should produce, and the paste key you
-bind runs `qlipboard paste`, which injects Ctrl+V into the focused app and then
-advances the queue. A plain Ctrl+V (without the hotkey) pastes the current
-item without advancing, just like the Windows version's right-click paste.
+always holding the item that should paste next.
+
+Two ways to use it:
+
+- **Advance mode (recommended on Hyprland ≥ 0.57):** bind a key to
+  `qlipboard next`. Pressing it consumes the current item and loads the next
+  one onto the clipboard; paste with your normal keys (Ctrl+V, or Ctrl+Shift+V
+  in terminals). This needs no input injection and works everywhere.
+- **Injection mode:** bind `qlipboard paste`, which injects a Ctrl+V (or
+  Ctrl+Shift+V in terminals) via `ydotool`/`wtype` and then advances. This
+  needs synthetic key delivery, which some compositors (notably recent
+  Hyprland) do not pass through to windows; try it and fall back to advance
+  mode if nothing pastes.
 
 ## Install (Arch, AUR)
 
@@ -27,7 +36,9 @@ item without advancing, just like the Windows version's right-click paste.
 paru -S qlipboard
 ```
 
-It depends on `wtype` (which injects the Ctrl+V); the picker defaults to
+It depends on `ydotool` (which injects the Ctrl+V; enable its daemon with
+`systemctl --user enable --now ydotool` — your user needs access to
+`/dev/uinput`, on Arch via membership of the `input` group). The picker defaults to
 `fuzzel` but any dmenu-capable launcher works (`wofi`, `rofi`, `bemenu`).
 Start the daemon at login:
 
@@ -120,8 +131,8 @@ picked up as soon as the file is saved.
 | `maxTotalMB` | `256` | Memory limit for the whole queue |
 | `showOverlay` | `true` | Notification feedback for bound keys |
 | `pasteAllSeparator` | `"\n"` | Joiner used by paste-all |
-| `injectCommand` | `wtype -M ctrl -k v -m ctrl` | How Ctrl+V is injected (e.g. `ydotool key ctrl+v`) |
-| `injectCommandTerminal` | `wtype -M ctrl -M shift -k v -m shift -m ctrl` | What terminals get instead: most do not paste on plain Ctrl+V |
+| `injectCommand` | `ydotool key 29:1 47:1 47:0 29:0` | How Ctrl+V is injected (uinput key codes: 29=ctrl, 47=v) |
+| `injectCommandTerminal` | `ydotool key 29:1 42:1 47:1 47:0 42:0 29:0` | What terminals get instead: most do not paste on plain Ctrl+V (42=shift) |
 | `terminalClasses` | `["foot", "kitty", …]` | Focused window classes that get the terminal injection (prefix match) |
 | `pickerCommand` | `fuzzel --dmenu --prompt=qlipboard` | Picker used by `qlipboard pick` (stdin in, chosen line out) |
 
