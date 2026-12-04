@@ -1,8 +1,8 @@
-//! qlip — a queue-based clipboard for Wayland/Hyprland.
+//! qlipboard — a queue-based clipboard for Wayland/Hyprland.
 //!
-//! Every copy is added to a queue; `qlip paste` takes one item off it and
-//! pastes it into the focused app. Run `qlip daemon` (e.g. with exec-once in
-//! hyprland.conf) and bind a key to `qlip paste`.
+//! Every copy is added to a queue; `qlipboard paste` takes one item off it and
+//! pastes it into the focused app. Run `qlipboard daemon` (e.g. with exec-once in
+//! hyprland.conf) and bind a key to `qlipboard paste`.
 
 mod clipboard;
 mod config;
@@ -24,7 +24,7 @@ fn main() -> ExitCode {
     let mut code = match run(&args) {
         Ok(code) => code,
         Err(msg) => {
-            eprintln!("qlip: {msg}");
+            eprintln!("qlipboard: {msg}");
             print_usage();
             2
         }
@@ -62,7 +62,7 @@ fn run(args: &[String]) -> Result<u8, String> {
             return Ok(0);
         }
         "version" | "--version" | "-V" => {
-            println!("qlip {}", env!("CARGO_PKG_VERSION"));
+            println!("qlipboard {}", env!("CARGO_PKG_VERSION"));
             return Ok(0);
         }
         "status" => Request::Status,
@@ -89,7 +89,7 @@ fn run(args: &[String]) -> Result<u8, String> {
         },
         "move" => {
             if rest.len() < 2 {
-                return Err("usage: qlip move <index> <to>".into());
+                return Err("usage: qlipboard move <index> <to>".into());
             }
             let from: usize = rest[0].parse().map_err(|_| "index must be a number")?;
             let to: usize = rest[1].parse().map_err(|_| "position must be a number")?;
@@ -140,14 +140,14 @@ fn parse_index(rest: &[String]) -> Result<usize, String> {
 
 fn print_usage() {
     println!(
-        "qlip {} — queue-based clipboard for Wayland/Hyprland
+        "qlipboard {} — queue-based clipboard for Wayland/Hyprland
 
-Usage: qlip <command>
+Usage: qlipboard <command>
 
 Daemon:
-  daemon            Run the daemon (put this in hyprland.conf: exec-once = qlip daemon)
+  daemon            Run the daemon (put this in hyprland.conf: exec-once = qlipboard daemon)
 
-Queue (bind these to keys, e.g. bindr = SUPER, V, exec, qlip paste):
+Queue (bind these to keys, e.g. bindr = SUPER, V, exec, qlipboard paste):
   paste [N]         Paste the next item (or the item at position N) and advance the queue
   next              Advance to the next item without injecting a paste
   hold              Repeat the current item until pressed again
@@ -167,7 +167,7 @@ Queue management:
   move N M          Move the item at position N to position M
 
 Other:
-  config            Open the config file (~/.config/qlip/config.json)
+  config            Open the config file (~/.config/qlipboard/config.json)
   help              This help",
         env!("CARGO_PKG_VERSION")
     );

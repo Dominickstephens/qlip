@@ -1,5 +1,5 @@
 //! Settings, ported from the Windows config with Wayland-specific additions.
-//! Lives in ~/.config/qlip/config.json and is reloaded as soon as it changes.
+//! Lives in ~/.config/qlipboard/config.json and is reloaded as soon as it changes.
 
 use crate::queue::QueueMode;
 use serde::{Deserialize, Serialize};
@@ -9,7 +9,7 @@ use std::time::SystemTime;
 pub fn config_path() -> PathBuf {
     dirs::config_dir()
         .unwrap_or_else(|| PathBuf::from("."))
-        .join("qlip")
+        .join("qlipboard")
         .join("config.json")
 }
 
@@ -50,7 +50,7 @@ impl Default for Config {
             show_overlay: true,
             paste_all_separator: "\n".into(),
             inject_command: "wtype -M ctrl -k v -m ctrl".into(),
-            picker_command: "wofi --show dmenu --prompt qlip --cache-file /dev/null".into(),
+            picker_command: "wofi --show dmenu --prompt qlipboard --cache-file /dev/null".into(),
         }
     }
 }

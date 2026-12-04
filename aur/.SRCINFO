@@ -1,6 +1,6 @@
-pkgbase = qlip-git
+pkgbase = qlipboard
 	pkgdesc = Queue-based clipboard for Wayland/Hyprland: every copy is queued, every paste takes one item off it
-	pkgver = r1.13cbc35
+	pkgver = 1.0.0.r0.g1f81cb4
 	pkgrel = 1
 	url = https://github.com/DominickStephens/qlip
 	arch = x86_64
@@ -11,9 +11,9 @@ pkgbase = qlip-git
 	depends = gcc-libs
 	depends = wtype
 	depends = wofi
-	provides = qlip
-	conflicts = qlip
-	source = qlip::git+file:///home/dominick/Desktop/src/qlip-rs
+	provides = qlipboard
+	conflicts = qlip-git
+	source = qlip::git+https://github.com/DominickStephens/qlip.git#branch=main
 	sha256sums = SKIP
 
-pkgname = qlip-git
+pkgname = qlipboard

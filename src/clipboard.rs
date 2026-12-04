@@ -46,7 +46,7 @@ where
                     on_capture(Capture::Empty);
                     continue;
                 }
-                // Password managers mark their copies; qlip leaves them alone.
+                // Password managers mark their copies; qlipboard leaves them alone.
                 if mime_types.iter().any(|m| m == PASSWORD_HINT_MIME) {
                     if let Ok(mut r) = offer.receive(PASSWORD_HINT_MIME) {
                         let mut hint = String::new();
@@ -113,7 +113,7 @@ pub fn serve_item(item: &ClipItem) -> Result<(), String> {
         .prepare_copy_multi(sources)
         .map_err(|e| format!("clipboard serve failed: {e}"))?;
     std::thread::Builder::new()
-        .name("qlip-serve".into())
+        .name("qlipboard-serve".into())
         .spawn(move || {
             let _ = prepared.serve();
         })
@@ -132,7 +132,7 @@ pub fn serve_text(text: String) -> Result<(), String> {
         }])
         .map_err(|e| format!("clipboard serve failed: {e}"))?;
     std::thread::Builder::new()
-        .name("qlip-serve".into())
+        .name("qlipboard-serve".into())
         .spawn(move || {
             let _ = prepared.serve();
         })

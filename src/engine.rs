@@ -1,7 +1,7 @@
 //! Ties the queue to the real Wayland clipboard. The rule it maintains, same as
 //! the Windows version: while the queue is non-empty, the clipboard holds the
 //! item the next paste should produce. A paste is a key bound in Hyprland that
-//! runs `qlip paste`, which injects Ctrl+V and, after a short settle delay,
+//! runs `qlipboard paste`, which injects Ctrl+V and, after a short settle delay,
 //! consumes the item and loads the following one.
 //!
 //! Everything runs on one thread (the daemon loop); the clipboard watcher, the
@@ -225,7 +225,7 @@ impl Engine {
                 self.clipboard_hash = head.hash;
             }
             Err(e) => {
-                eprintln!("qlip: {e}");
+                eprintln!("qlipboard: {e}");
                 self.clipboard_id = None;
                 self.ghost = true;
             }
@@ -288,7 +288,7 @@ impl Engine {
 
     fn persist(&mut self) {
         if let Err(e) = self.cfg.save(&self.cfg_path) {
-            eprintln!("qlip: could not save config: {e}");
+            eprintln!("qlipboard: could not save config: {e}");
         }
         self.cfg_mtime = Config::mtime(&self.cfg_path);
     }
@@ -635,7 +635,7 @@ impl Engine {
         let tx = self.tx.clone();
         let cmd = self.cfg.picker_command.clone();
         std::thread::Builder::new()
-            .name("qlip-picker".into())
+            .name("qlipboard-picker".into())
             .spawn(move || {
                 use std::io::Write;
                 use std::process::{Command, Stdio};
@@ -698,10 +698,10 @@ impl Engine {
         std::thread::spawn(move || {
             let _ = Command::new("notify-send")
                 .arg("-h")
-                .arg("string:x-dunst-stack-tag=qlip")
+                .arg("string:x-dunst-stack-tag=qlipboard")
                 .arg("-a")
-                .arg("qlip")
-                .arg("qlip")
+                .arg("qlipboard")
+                .arg("qlipboard")
                 .arg(msg)
                 .stdout(Stdio::null())
                 .stderr(Stdio::null())

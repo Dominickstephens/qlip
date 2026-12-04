@@ -1,7 +1,7 @@
 # Maintainer: Dominick Stephens <dominickstephens@users.noreply.github.com>
 
-pkgname=qlip-git
-pkgver=r0.0.1
+pkgname=qlipboard
+pkgver=1.0.0
 pkgrel=1
 pkgdesc="Queue-based clipboard for Wayland/Hyprland: every copy is queued, every paste takes one item off it"
 arch=('x86_64' 'aarch64')
@@ -9,8 +9,8 @@ url="https://github.com/DominickStephens/qlip"
 license=('MIT')
 depends=('gcc-libs' 'wtype' 'wofi')
 makedepends=('git' 'cargo')
-provides=('qlip')
-conflicts=('qlip')
+provides=('qlipboard')
+conflicts=('qlip-git')
 source=("qlip::git+https://github.com/DominickStephens/qlip.git#branch=main")
 sha256sums=('SKIP')
 
@@ -40,7 +40,7 @@ check() {
 
 package() {
   cd "$srcdir/qlip"
-  install -Dm755 target/release/qlip -t "$pkgdir/usr/bin/"
+  install -Dm755 target/release/qlipboard -t "$pkgdir/usr/bin/"
   install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
   install -Dm644 README.md -t "$pkgdir/usr/share/doc/$pkgname/"
 }

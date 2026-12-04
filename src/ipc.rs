@@ -63,13 +63,13 @@ pub fn socket_path() -> PathBuf {
     let dir = std::env::var_os("XDG_RUNTIME_DIR")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("/tmp"));
-    dir.join("qlip.sock")
+    dir.join("qlipboard.sock")
 }
 
 /// CLI side: send one request, return the response value.
 pub fn client_send(env: &Envelope) -> Result<Value, String> {
     let mut stream = UnixStream::connect(socket_path())
-        .map_err(|_| format!("cannot reach the qlip daemon (is `qlip daemon` running?)"))?;
+        .map_err(|_| format!("cannot reach the qlipboard daemon (is `qlipboard daemon` running?)"))?;
     let mut line = serde_json::to_string(env).unwrap();
     line.push('\n');
     stream
@@ -89,7 +89,7 @@ pub fn spawn_server(path: &std::path::Path, tx: Sender<Event>) -> Result<(), Str
     let listener = std::os::unix::net::UnixListener::bind(path)
         .map_err(|e| format!("cannot bind {}: {e}", path.display()))?;
     std::thread::Builder::new()
-        .name("qlip-ipc".into())
+        .name("qlipboard-ipc".into())
         .spawn(move || {
             for stream in listener.incoming() {
                 let Ok(stream) = stream else { continue };

@@ -1,4 +1,4 @@
-# qlip
+# qlipboard
 
 A queue-based clipboard. Every copy is added to a queue and every paste takes
 one item off it.
@@ -6,7 +6,7 @@ one item off it.
 Two implementations live in this repo:
 
 - **Linux / Wayland (Hyprland), Rust** — this directory, installable from the
-  AUR as `qlip-git`.
+  AUR as `qlipboard`.
 - **Windows, C#** — [`windows/`](windows/README.md), built with `build.ps1`.
 
 This README covers the Linux/Wayland version.
@@ -14,17 +14,17 @@ This README covers the Linux/Wayland version.
 - **LIFO** (default): copy A, then B. Paste gives B, then A.
 - **FIFO**: copy A, then B. Paste gives A, then B.
 
-On Wayland no application can intercept Ctrl+V inside another app, so qlip
+On Wayland no application can intercept Ctrl+V inside another app, so qlipboard
 works differently from the Windows version: the daemon keeps the clipboard
 always holding the item the *next* paste should produce, and the paste key you
-bind runs `qlip paste`, which injects Ctrl+V into the focused app and then
+bind runs `qlipboard paste`, which injects Ctrl+V into the focused app and then
 advances the queue. A plain Ctrl+V (without the hotkey) pastes the current
 item without advancing, just like the Windows version's right-click paste.
 
 ## Install (Arch, AUR)
 
 ```
-paru -S qlip-git
+paru -S qlipboard
 ```
 
 Dependencies are installed with it: `wtype` (injects the Ctrl+V) and `wofi`
@@ -32,24 +32,24 @@ Dependencies are installed with it: `wtype` (injects the Ctrl+V) and `wofi`
 
 ```ini
 # hyprland.conf
-exec-once = qlip daemon
+exec-once = qlipboard daemon
 ```
 
 ### Recommended key bindings
 
 Use `bindr` (on release) so your modifier key is no longer held down when
-qlip injects Ctrl+V:
+qlipboard injects Ctrl+V:
 
 ```ini
-bindr = SUPER, V, exec, qlip paste
-bindr = CTRL_ALT, Q, exec, qlip toggle
-bindr = CTRL_ALT, M, exec, qlip mode
-bindr = CTRL_ALT, H, exec, qlip hold
-bindr = CTRL_ALT, X, exec, qlip skip
-bindr = CTRL_ALT, Z, exec, qlip undo
-bindr = CTRL_ALT, A, exec, qlip all
-bindr = CTRL_ALT, SPACE, exec, qlip pick
-bindr = CTRL_ALT, BACKSPACE, exec, qlip clear
+bindr = SUPER, V, exec, qlipboard paste
+bindr = CTRL_ALT, Q, exec, qlipboard toggle
+bindr = CTRL_ALT, M, exec, qlipboard mode
+bindr = CTRL_ALT, H, exec, qlipboard hold
+bindr = CTRL_ALT, X, exec, qlipboard skip
+bindr = CTRL_ALT, Z, exec, qlipboard undo
+bindr = CTRL_ALT, A, exec, qlipboard all
+bindr = CTRL_ALT, SPACE, exec, qlipboard pick
+bindr = CTRL_ALT, BACKSPACE, exec, qlipboard clear
 ```
 
 Bound keys run without a terminal, so the daemon shows a small notification
@@ -60,19 +60,19 @@ never show one.
 
 | Command | Action |
 |---|---|
-| `qlip paste [N]` | Paste the next item (or item N) and advance the queue |
-| `qlip next` | Advance without injecting a paste (you press Ctrl+V yourself) |
-| `qlip hold` | Pastes repeat the current item until pressed again |
-| `qlip skip` | Drop the next item without pasting it |
-| `qlip undo` | Put the last pasted/skipped item back at the front |
-| `qlip all` | Paste every text item at once, one per line |
-| `qlip pick` | Choose an item from the queue (wofi) |
-| `qlip list` | Show the queue in paste order |
-| `qlip mode [LIFO\|FIFO]` | Switch or set the paste order |
-| `qlip toggle` | Turn the queue on or off |
-| `qlip clear` | Empty the queue |
-| `qlip remove N` / `qlip front N` / `qlip move N M` | Manage items (1-based, as shown by `list`) |
-| `qlip status` | Show mode, size, hold and enable state |
+| `qlipboard paste [N]` | Paste the next item (or item N) and advance the queue |
+| `qlipboard next` | Advance without injecting a paste (you press Ctrl+V yourself) |
+| `qlipboard hold` | Pastes repeat the current item until pressed again |
+| `qlipboard skip` | Drop the next item without pasting it |
+| `qlipboard undo` | Put the last pasted/skipped item back at the front |
+| `qlipboard all` | Paste every text item at once, one per line |
+| `qlipboard pick` | Choose an item from the queue (wofi) |
+| `qlipboard list` | Show the queue in paste order |
+| `qlipboard mode [LIFO\|FIFO]` | Switch or set the paste order |
+| `qlipboard toggle` | Turn the queue on or off |
+| `qlipboard clear` | Empty the queue |
+| `qlipboard remove N` / `qlipboard front N` / `qlipboard move N M` | Manage items (1-based, as shown by `list`) |
+| `qlipboard status` | Show mode, size, hold and enable state |
 
 The tray icon (Waybar and other StatusNotifierItem hosts) is a stack of cards
 with the number of queued items on the front card. It is blue in LIFO, green in
@@ -101,7 +101,7 @@ Behaviour worth knowing — all ported from the Windows original:
 
 ## Configuration
 
-Settings live in `~/.config/qlip/config.json` (`qlip config` opens it) and are
+Settings live in `~/.config/qlipboard/config.json` (`qlipboard config` opens it) and are
 picked up as soon as the file is saved.
 
 | Setting | Default | Meaning |
@@ -116,7 +116,7 @@ picked up as soon as the file is saved.
 | `showOverlay` | `true` | Notification feedback for bound keys |
 | `pasteAllSeparator` | `"\n"` | Joiner used by paste-all |
 | `injectCommand` | `wtype -M ctrl -k v -m ctrl` | How Ctrl+V is injected (e.g. `ydotool key ctrl+v`) |
-| `pickerCommand` | `wofi --show dmenu …` | Picker used by `qlip pick` (stdin in, chosen line out) |
+| `pickerCommand` | `wofi --show dmenu …` | Picker used by `qlipboard pick` (stdin in, chosen line out) |
 
 ## Building from source
 

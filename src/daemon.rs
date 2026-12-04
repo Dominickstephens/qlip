@@ -13,16 +13,16 @@ use std::time::Duration;
 pub fn run() -> i32 {
     let path = config_path();
     let Some(cfg) = Config::load(&path) else {
-        eprintln!("qlip: {} exists but could not be parsed; fix or delete it", path.display());
+        eprintln!("qlipboard: {} exists but could not be parsed; fix or delete it", path.display());
         return 1;
     };
 
     let (tx, rx) = channel::<Event>();
 
     if let Err(e) = ipc::spawn_server(&ipc::socket_path(), tx.clone()) {
-        eprintln!("qlip: {e}");
+        eprintln!("qlipboard: {e}");
         if ipc::socket_path().exists() {
-            eprintln!("qlip: another daemon is probably already running");
+            eprintln!("qlipboard: another daemon is probably already running");
         }
         return 1;
     }
@@ -33,22 +33,22 @@ pub fn run() -> i32 {
     let max_item_bytes = cfg.max_item_mb * 1024 * 1024;
     let watch_tx = tx.clone();
     let watch = std::thread::Builder::new()
-        .name("qlip-watch".into())
+        .name("qlipboard-watch".into())
         .spawn(move || {
             if let Err(e) = clipboard::watch_clipboard(max_item_bytes, move |cap| {
                 let _ = watch_tx.send(Event::Capture(cap));
             }) {
-                eprintln!("qlip: {e}");
+                eprintln!("qlipboard: {e}");
                 std::process::exit(1);
             }
         });
     if let Err(e) = watch {
-        eprintln!("qlip: could not start the clipboard watcher: {e}");
+        eprintln!("qlipboard: could not start the clipboard watcher: {e}");
         return 1;
     }
 
     let mut engine = Engine::new(cfg, tx, ui, tray);
-    println!("qlip daemon started");
+    println!("qlipboard daemon started");
 
     loop {
         match rx.recv_timeout(Duration::from_millis(200)) {
@@ -64,6 +64,6 @@ pub fn run() -> i32 {
     }
 
     let _ = std::fs::remove_file(ipc::socket_path());
-    println!("qlip daemon stopped");
+    println!("qlipboard daemon stopped");
     0
 }

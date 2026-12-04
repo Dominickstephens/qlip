@@ -56,7 +56,7 @@ impl Tray {
         match tray.spawn() {
             Ok(handle) => Some(handle),
             Err(e) => {
-                eprintln!("qlip: tray unavailable ({e}); continuing without it");
+                eprintln!("qlipboard: tray unavailable ({e}); continuing without it");
                 None
             }
         }
@@ -69,11 +69,11 @@ impl Tray {
 
 impl TrayTrait for Tray {
     fn id(&self) -> String {
-        "qlip".into()
+        "qlipboard".into()
     }
 
     fn title(&self) -> String {
-        "qlip".into()
+        "qlipboard".into()
     }
 
     fn icon_pixmap(&self) -> Vec<Icon> {
@@ -90,7 +90,7 @@ impl TrayTrait for Tray {
         ToolTip {
             icon_name: String::new(),
             icon_pixmap: Vec::new(),
-            title: "qlip".into(),
+            title: "qlipboard".into(),
             description: if !s.enabled {
                 "queue is off".into()
             } else if s.hold {
